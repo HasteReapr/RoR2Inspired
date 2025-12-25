@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillInformation" load_steps=2 format=3 uid="uid://d3noquvx2jkeu"]
+
+[ext_resource type="Script" uid="uid://y3uckjpfs0n7" path="res://Components/StateMachine/Skills/SkillInformation.cs" id="1_w10tu"]
+
+[resource]
+script = ExtResource("1_w10tu")
+SkillName = "Empty Skill Slot"
+SkillDescription = "There is no skill equipped!"
+CurrentStock = 1
+MaxStock = 1
+StockRecovery = 1
+BaseStocks = 1
+RechargeRate = 0.0
+metadata/_custom_type_script = "uid://y3uckjpfs0n7"

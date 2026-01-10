@@ -37,7 +37,7 @@ public partial class MovementController : Node
     private bool _CanDash = true;
 
     private float _CurrentMoveSpeed;
-    private BaseEntity.Stats _Stats;
+    private BaseEntity.Statistics _Stats;
     private Vector3 startScale;
 
     // Get the gravity from the project settings to be synced with RigidBody nodes.
@@ -52,7 +52,7 @@ public partial class MovementController : Node
     public Vector3 MoveDirection = new Vector3(0, 0, 0);
     public float LookAngle = 0f;
 
-    public void Initialize(float runSpeed, float crouchSpeed, float dashForce, float airDashForce, float jumpForce, int maxJumps, float airControlMultiplier, float dashDecay, float dashCooldown, BaseEntity.Stats stats)
+    public void Initialize(float runSpeed, float crouchSpeed, float dashForce, float airDashForce, float jumpForce, int maxJumps, float airControlMultiplier, float dashDecay, float dashCooldown, BaseEntity.Statistics stats)
     {
         _RunMoveSpeed = runSpeed;
         _MaxSpeed = runSpeed;

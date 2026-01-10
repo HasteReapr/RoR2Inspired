@@ -23,18 +23,11 @@ public partial class SkillState : Node
 
     [Export]
     public BaseState ActivationState;
-
-    public StateMachine StateMachine;
     
     public float RechargeStopwatch = 0;
     public int CurrentStock = 1;
 
     public SkillState() { }
-
-    public SkillState(StateMachine machine)
-    {
-        StateMachine = machine;
-    }
 
     public override void _Ready()
     {
@@ -44,6 +37,8 @@ public partial class SkillState : Node
         {
             GD.PrintErr($"You must define an activation state! {ActivationState}");
         }
+
+        
     }
 
     public override void _Process(double delta)
@@ -53,21 +48,24 @@ public partial class SkillState : Node
 
     public void RecoverStocks(double delta)
     {
-        //If we are already at or above max stocks, we do not need to continue calculating any of this.
-        if (CurrentStock >= MaxStock) return;
+        RechargeStopwatch += (float)delta;
 
-        RechargeStopwatch -= (float)delta;
-
-        if (RechargeStopwatch <= 0)
+        if (RechargeStopwatch >= RechargeRate)
         {
-            CurrentStock += StockRecovery;
-            RechargeStopwatch = RechargeRate;
+            RechargeStopwatch = 0;
+            if(CurrentStock < MaxStock)
+            {
+                CurrentStock += StockRecovery;
+                
+            }
         }
     }
 
     public void ConsumeStock(int StockToConsume)
     {
-        if (CurrentStock - StockToConsume < 0) return;
+        if (CurrentStock - StockToConsume < 0) 
+            return;
+
         CurrentStock -= StockToConsume;
     }
 
@@ -76,10 +74,11 @@ public partial class SkillState : Node
         return CurrentStock >= ConsumedStock;
     }
 
-    public void ExecuteSkill()
+    public void ExecuteSkill(ref StateMachine esm)
     {
+        //GD.Print("Trying to execute skill");
         ConsumeStock(ConsumedStock);
 
-        StateMachine.SetNextState(ActivationState);
+        esm.SetNextState(ActivationState);
     }
 }

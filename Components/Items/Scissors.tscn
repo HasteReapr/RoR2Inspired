@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3 uid="uid://dpg3c2y5g66ap"]
+
+[ext_resource type="Script" uid="uid://3f3rjsq8xcub" path="res://Components/Items/BaseWeapon.cs" id="1_rv730"]
+[ext_resource type="Texture2D" uid="uid://rsm3d34utjx3" path="res://Assets/Placeholder Assets/Models/RPG Assets/sissor0000.png" id="2_ymy0k"]
+[ext_resource type="ArrayMesh" uid="uid://bwwgjn67uv4mh" path="res://Assets/Placeholder Assets/Models/LowPoly/scissors.obj" id="3_1idt4"]
+[ext_resource type="Script" uid="uid://cjkhj34v5r5i" path="res://Components/EntityStateMachine/GenericBase/ExportableEntityState.cs" id="4_2fen4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hyrng"]
+radius = 0.75
+
+[node name="BaseWeapon" type="Area3D" node_paths=PackedStringArray("PrimaryState", "SecondaryState", "worldMesh")]
+script = ExtResource("1_rv730")
+PrimaryState = NodePath("PrimaryState")
+SecondaryState = NodePath("SecondaryState")
+ItemName = "Scissors"
+maxStack = 1
+worldMesh = NodePath("Scissors")
+menuSprite = ExtResource("2_ymy0k")
+metadata/_custom_type_script = "uid://3f3rjsq8xcub"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_hyrng")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_ymy0k")
+
+[node name="Scissors" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3_1idt4")
+
+[node name="PrimaryState" type="Node" parent="."]
+script = ExtResource("4_2fen4")
+_typeName = "ScissorsPrimary"
+metadata/_custom_type_script = "uid://cjkhj34v5r5i"
+
+[node name="SecondaryState" type="Node" parent="."]
+script = ExtResource("4_2fen4")
+_typeName = "ScissorsSecondary"
+metadata/_custom_type_script = "uid://cjkhj34v5r5i"

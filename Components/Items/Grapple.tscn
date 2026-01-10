@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://canov3an0l2up"]
+
+[ext_resource type="Script" uid="uid://jw0wlfvtx2kh" path="res://Components/Items/Item.cs" id="1_ore3h"]
+[ext_resource type="Texture2D" uid="uid://d3kqgvsl8fdqd" path="res://Components/Items/Sprites/grapple.png" id="2_86awm"]
+[ext_resource type="Material" uid="uid://bapsowexqqcgk" path="res://Components/Items/Sprites/Grapple.tres" id="2_ore3h"]
+[ext_resource type="ArrayMesh" uid="uid://bf4bo1xdf2hgw" path="res://Components/Items/Sprites/apple.obj" id="3_7ebcc"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hyrng"]
+radius = 0.75
+
+[node name="Item" type="Area3D" node_paths=PackedStringArray("worldMesh")]
+script = ExtResource("1_ore3h")
+ItemName = "Granny Apple"
+canStack = true
+maxStack = 16
+worldMesh = NodePath("MeshInstance3D")
+menuSprite = ExtResource("2_86awm")
+metadata/_custom_type_script = "uid://jw0wlfvtx2kh"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_hyrng")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_ore3h")
+mesh = ExtResource("3_7ebcc")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+anchors_preset = -1
+anchor_right = 0.021
+anchor_bottom = 0.037
+offset_right = -0.320004
+offset_bottom = 0.0400009
+texture = ExtResource("2_86awm")

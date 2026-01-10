@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3 uid="uid://cm034y4ixec8p"]
+
+[ext_resource type="Texture2D" uid="uid://bsf5gqil4pk5q" path="res://Assets Import/Rogue_emission.png" id="2_01qe0"]
+[ext_resource type="Texture2D" uid="uid://bglhj0pcq3an2" path="res://Assets Import/Rogue_normal.png" id="3_0j5ri"]
+
+[resource]
+albedo_color = Color(1, 0.14, 0.14, 1)
+emission_texture = ExtResource("2_01qe0")
+normal_texture = ExtResource("3_0j5ri")

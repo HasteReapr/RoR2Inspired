@@ -8,16 +8,17 @@ public partial class StateMachine : Node
     {
         public readonly AnimationTree animator;
         public readonly MovementController movementCTRL;
-        public readonly BaseEntity.Stats entityStats;
-        public StateCache(AnimationTree anim, MovementController move, BaseEntity.Stats stats)
+        public readonly BaseEntity.Statistics entityStats;
+        public StateCache(AnimationTree anim, MovementController move, BaseEntity.Statistics stats)
         { 
             animator = anim;
             movementCTRL = move;
             entityStats = stats;
         }
     }
+
     [Export]
-    public BaseState MainState;
+    public BaseMain MainState;
     [Export]
     public BaseEntity entityBody;
     [Export]
@@ -27,14 +28,16 @@ public partial class StateMachine : Node
     [Export]
     public string machineName;
 
-    public BaseEntity.Stats entityStats;
-
-    public bool ShouldTransitionNextUpdate;
+    public BaseEntity.Statistics entityStats;
 
     public StateCache stateCache;
 
     private BaseState _currentState;
     private BaseState _nextState;
+
+    public delegate void ModifyNextStateDelegate(StateMachine entityStateMachine, ref BaseState newNextState);
+
+    public ModifyNextStateDelegate nextStateModifier;
 
     public override void _Ready()
     {
@@ -51,7 +54,7 @@ public partial class StateMachine : Node
 
     public override void _Process(double delta)
     {
-        CheckShouldTransition();
+        TryTransition();
         base._Process(delta);
         _currentState.Update(delta);
     }
@@ -62,26 +65,19 @@ public partial class StateMachine : Node
         _currentState.PhysicsUpdate(delta);
     }
 
-    public void CheckShouldTransition()
-    {
-        if (ShouldTransitionNextUpdate)
-        {
-            TryTransition();
-        }
-    }
-
     private void TryTransition()
     {
-        if(_nextState != null)
+        if(HasPendingState())
         {
-            ShouldTransitionNextUpdate = false;
-            SetState(_nextState);
+            SetState(ref _nextState);
         }
     }
 
     public void SetNextState(BaseState nextState)
     {
-        _nextState = nextState;        
+        //GD.Print("Setting next state");
+        nextStateModifier?.Invoke(this, ref nextState);
+        _nextState = nextState;
     }
 
     public void SetNextStateToMain()
@@ -94,7 +90,7 @@ public partial class StateMachine : Node
         return _nextState != null;
     }
 
-    public void SetState(BaseState state)
+    public void SetState(ref BaseState state)
     {
         _nextState = null;
         state.outer = this;

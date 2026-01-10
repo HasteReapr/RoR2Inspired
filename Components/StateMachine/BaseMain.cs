@@ -12,6 +12,8 @@ public partial class BaseMain : BaseState
     }
 
     [Export]
+    public string MainStateName;
+    [Export]
     public InputController InputBank;
     [Export]
     public MovementController MovementComp;
@@ -34,9 +36,9 @@ public partial class BaseMain : BaseState
     public override void _Ready()
     {
         base._Ready();
-        skills.primary = new SkillState(EntityStateMachine);
-        skills.secondary = new SkillState(EntityStateMachine);
-        skills.special = new SkillState(EntityStateMachine);
+        skills.primary = new SkillState();
+        skills.secondary = new SkillState();
+        skills.special = new SkillState();
     }
 
     public override void OnEnter()

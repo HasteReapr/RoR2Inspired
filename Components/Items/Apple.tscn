@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://cidy2g50jhg4n"]
+
+[ext_resource type="Script" uid="uid://jw0wlfvtx2kh" path="res://Components/Items/Item.cs" id="1_gu1c3"]
+[ext_resource type="Material" uid="uid://cm034y4ixec8p" path="res://Components/Items/Sprites/Apple.tres" id="2_82fg3"]
+[ext_resource type="ArrayMesh" uid="uid://bf4bo1xdf2hgw" path="res://Components/Items/Sprites/apple.obj" id="3_l0ups"]
+[ext_resource type="Texture2D" uid="uid://jwq47jbbvi00" path="res://Components/Items/Sprites/apple.png" id="4_hyhig"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hyrng"]
+radius = 0.75
+
+[node name="Item" type="Area3D" node_paths=PackedStringArray("worldMesh")]
+script = ExtResource("1_gu1c3")
+ItemName = "Apple"
+canStack = true
+maxStack = 16
+worldMesh = NodePath("MeshInstance3D")
+menuSprite = ExtResource("4_hyhig")
+metadata/_custom_type_script = "uid://jw0wlfvtx2kh"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_hyrng")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_82fg3")
+mesh = ExtResource("3_l0ups")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+anchors_preset = -1
+anchor_right = 0.021
+anchor_bottom = 0.037
+offset_right = -0.320004
+offset_bottom = 0.0400009
+texture = ExtResource("4_hyhig")

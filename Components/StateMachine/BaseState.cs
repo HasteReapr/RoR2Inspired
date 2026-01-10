@@ -28,8 +28,6 @@ public partial class BaseState : Node
     }
     public virtual void OnExit() 
     {
-        outer.ShouldTransitionNextUpdate = true;
-        outer.SetNextStateToMain();
         Reset();
     }
     public virtual void Update(double delta)

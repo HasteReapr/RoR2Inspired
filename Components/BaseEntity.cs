@@ -1,9 +1,11 @@
 using Godot;
+using Godot.Collections;
 using System;
+using System.Linq;
 
 public partial class BaseEntity : CharacterBody3D
 {
-    public struct Stats
+    public struct Statistics
     {
         public float LifeStat;
         public float ManaStat;
@@ -15,68 +17,34 @@ public partial class BaseEntity : CharacterBody3D
         public float WisdomStat;
     }
     [Export]
-    public float RunMoveSpeed = 60;
-    [Export]
-    public float CrouchMoveSpeed = 20.0f;
-    [Export]
-    public float DashForce = 8f;
-    [Export]
-    public float AirDashForce = 12;
-    [Export]
-    public float JumpForce = 20.0f;
-    [Export(PropertyHint.Range, "1,4,1,or_greater")]
-    public int MaxJumps = 1;
-    [Export]
-    public float AirControlMultiplier = 7f;
-    [Export]
-    /// The weight in the lerp function.
-    public float Acceleration = 0.05f;
-    [Export]
-    public float DashDecay = 0.05f;
-    [Export]
-    public float DashCooldown = 0.75f;
-    [Export]
-    public float BaseLifeStat = 150;
-    [Export]
-    public float BaseManaStat = 200;
-    [Export]
-    public float BaseDefenseStat = 10;
-    [Export]
-    public float BaseSpeedStat = 1;
-    [Export]
-    public float BaseAttackStat = 10;
-    [Export]
-    public float BaseAttackSpeedStat = 1;
-    [Export]
-    public float BaseVitalityStat = 5f;
-    [Export]
-    public float BaseWisdomStat = 5f;
-    [Export]
     public MovementController MovementComp;
     [Export]
     public InputController InputBank;
-    [Export]
-    public string PathToModel;
 
-    public Stats EntityStats;
+    [Export]
+    public EntityStats Stats;
+
+    public BaseWeapon weapon;
+    public BaseAbility ability;
+    public BaseArmor armor;
+    public Item[] activeItems = new Item[8];
+    public Item[] inventory = new Item[16];
+    public Statistics BaseStats;
 
     // Get the gravity from the project settings to be synced with RigidBody nodes.
     public float gravity = ProjectSettings.GetSetting("physics/2d/default_gravity").AsSingle();
 
-    public float LookAngle = 0f;
-    public float WishLookAngle = 0f;
-
     public override void _Ready()
     {
-        EntityStats = new Stats();
-        EntityStats.LifeStat = BaseLifeStat;
-        EntityStats.ManaStat = BaseManaStat;
-        EntityStats.MoveSpeedStat = BaseSpeedStat;
-        EntityStats.DefenseStat = BaseDefenseStat;
-        EntityStats.AttackStat = BaseAttackStat;
-        EntityStats.AttackSpeedStat = BaseAttackSpeedStat;
-        EntityStats.VitalityStat = BaseVitalityStat;
-        EntityStats.WisdomStat = BaseWisdomStat;
+        BaseStats = new Statistics();
+        BaseStats.LifeStat = Stats.BaseLifeStat;
+        BaseStats.ManaStat = Stats.BaseManaStat;
+        BaseStats.MoveSpeedStat = Stats.BaseSpeedStat;
+        BaseStats.DefenseStat = Stats.BaseDefenseStat;
+        BaseStats.AttackStat = Stats.BaseAttackStat;
+        BaseStats.AttackSpeedStat = Stats.BaseAttackSpeedStat;
+        BaseStats.VitalityStat = Stats.BaseVitalityStat;
+        BaseStats.WisdomStat = Stats.BaseWisdomStat;
 
         if (MovementComp == null)
         {
@@ -86,9 +54,9 @@ public partial class BaseEntity : CharacterBody3D
         else
         {
             //If we have the movement component we initialize its data, since the data set from the editor will never change this is okay.
-            MovementComp.Initialize(RunMoveSpeed, CrouchMoveSpeed, DashForce, AirDashForce, JumpForce, MaxJumps, AirControlMultiplier, DashDecay, DashCooldown, EntityStats);
+            MovementComp.Initialize(Stats.RunMoveSpeed, Stats.CrouchMoveSpeed, Stats.DashForce, Stats.AirDashForce, Stats.JumpForce, Stats.MaxJumps, Stats.AirControlMultiplier, Stats.DashDecay, Stats.DashCooldown, BaseStats);
         }
-        if(PathToModel == null)
+        if (Stats.PathToModel == null)
         {
             GD.PrintErr("You must provide a path to the model!");
             return;
@@ -98,39 +66,86 @@ public partial class BaseEntity : CharacterBody3D
     public override void _Process(double delta)
     {
         base._Process(delta);
-
-        //In the future make this either change between the current point direction, or the last velocity direction.
-        WishLookAngle = Vector3.Forward.SignedAngleTo(MovementComp.LastVelocity * -1, Vector3.Up);
-
-        LookAngle = Mathf.LerpAngle(LookAngle, WishLookAngle, 0.1f);
-
-        GetNode<Node3D>(PathToModel).GlobalRotation = new Vector3(0, LookAngle, 0);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
-        float accel = CalculateAcceleration();
-
-        float x = Mathf.Lerp(Velocity.X, MovementComp.Velocity.X, accel);
-        float y = Mathf.Lerp(Velocity.Y, MovementComp.Velocity.Y, accel);
-        float z = Mathf.Lerp(Velocity.Z, MovementComp.Velocity.Z, accel);
-
-        
-        Velocity = new Vector3(x, y, z);
-        
-        Velocity += MovementComp.AddVelocity;
-        
-        MoveAndSlide();
-
-        MovementComp.Grounded = IsOnFloor();
     }
 
-    //Gets the current acceleration based on the move speed stat.
-    public float CalculateAcceleration()
+    public void TryAddToInventory(Item item)
     {
-        float accel_per_speed = Acceleration/2;
-        float accel = Acceleration;
-        return accel + (accel_per_speed * EntityStats.MoveSpeedStat);
+        //We make a duplicate of the item because it gets deleted when we pick up the item.
+        Item itemToAdd;
+
+        if (item is BaseWeapon weapon)
+        {
+            itemToAdd = new BaseWeapon
+            {
+                ItemName = weapon.ItemName,
+                Type = weapon.Type,
+                canStack = weapon.canStack,
+                currentStack = weapon.currentStack,
+                maxStack = weapon.maxStack,
+                menuSprite = weapon.menuSprite,
+                worldMesh = weapon.worldMesh,
+                PrimaryState = weapon.PrimaryState,
+                SecondaryState = weapon.SecondaryState,
+            };
+        }
+        else if (item is BaseAbility ability)
+        {
+            itemToAdd = new BaseAbility
+            {
+                ItemName = ability.ItemName,
+                Type = ability.Type,
+                canStack = ability.canStack,
+                currentStack = ability.currentStack,
+                maxStack = ability.maxStack,
+                menuSprite = ability.menuSprite,
+                worldMesh = ability.worldMesh,
+                UseState = ability.UseState
+            };
+        }
+        else
+        {
+             itemToAdd = new Item
+             {
+                 ItemName = item.ItemName,
+                 Type = item.Type,
+                 canStack = item.canStack,
+                 currentStack = item.currentStack,
+                 maxStack = item.maxStack,
+                 menuSprite = item.menuSprite,
+                 worldMesh = item.worldMesh,
+             };
+        }
+
+        foreach (var slot in inventory)
+        {
+            //First we need to iterate over all of the items, and check that there's no other valid slots before enter into the first empty slot
+            if (slot == null || slot.ItemName != itemToAdd.ItemName) continue;
+
+            if (slot.canStack && slot.currentStack < slot.maxStack)
+            {
+                if (slot.currentStack + itemToAdd.currentStack > slot.maxStack)
+                {
+                    //we need to check for empty slots, and divy up the stack for the next step
+                }
+                slot.currentStack += itemToAdd.currentStack;
+                //we were able to sucessfully add the item to the stack, we cancel out of here
+                return;
+            }
+        }
+
+        //This should theoretically only run if the above fails
+        for(int x = 0; x < inventory.Length; x++)
+        {
+            if(inventory[x] == null)
+            {
+                inventory[x] = itemToAdd;
+                return;
+            }
+        }
     }
 }

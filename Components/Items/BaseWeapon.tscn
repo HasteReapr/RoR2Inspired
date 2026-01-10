@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3 uid="uid://8k5lx0wv1mb"]
+
+[ext_resource type="Script" uid="uid://3f3rjsq8xcub" path="res://Components/Items/BaseWeapon.cs" id="1_3m47n"]
+[ext_resource type="Script" uid="uid://cjkhj34v5r5i" path="res://Components/EntityStateMachine/GenericBase/ExportableEntityState.cs" id="4_3m47n"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hyrng"]
+radius = 0.75
+
+[node name="BaseWeapon" type="Area3D" node_paths=PackedStringArray("PrimaryState", "SecondaryState", "worldMesh")]
+script = ExtResource("1_3m47n")
+PrimaryState = NodePath("PrimaryState")
+SecondaryState = NodePath("SecondaryState")
+maxStack = 1
+worldMesh = NodePath("MeshInstance3D")
+metadata/_custom_type_script = "uid://3f3rjsq8xcub"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_hyrng")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+
+[node name="PrimaryState" type="Node" parent="."]
+script = ExtResource("4_3m47n")
+metadata/_custom_type_script = "uid://cjkhj34v5r5i"
+
+[node name="SecondaryState" type="Node" parent="."]
+script = ExtResource("4_3m47n")
+metadata/_custom_type_script = "uid://cjkhj34v5r5i"

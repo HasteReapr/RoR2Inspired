@@ -27,21 +27,21 @@ public partial class InputController : Node
 
     public void CheckPlayerInputs()
     {
-        primary = CalculateInput(primary, "Primary");
-        secondary = CalculateInput(secondary, "Secondary");
-        special = CalculateInput(special, "Special");
-        moveForward = CalculateInput(moveForward, "Forward");
-        moveBackward = CalculateInput(moveBackward, "Back");
-        moveLeft = CalculateInput(moveLeft, "Left");
-        moveRight = CalculateInput(moveRight, "Right");
-        jump = CalculateInput(jump, "Jump");
-        dash = CalculateInput(dash, "Dash");
-        crouch = CalculateInput(crouch, "Crouch");
+        CalculateInput(ref primary, "Primary");
+        CalculateInput(ref secondary, "Secondary");
+        CalculateInput(ref special, "Special");
+        CalculateInput(ref moveForward, "Forward");
+        CalculateInput(ref moveBackward, "Back");
+        CalculateInput(ref moveLeft, "Left");
+        CalculateInput(ref moveRight, "Right");
+        CalculateInput(ref jump, "Jump");
+        CalculateInput(ref dash, "Dash");
+        CalculateInput(ref crouch, "Crouch");
 
         xMovement = Input.GetAxis("Right", "Left");
         zMovement = Input.GetAxis("Back", "Forward");
     }
-
+    /*
     public void CheckNPCInputs()
     {
         //for now AI_Inputs is the exact same as the player inputs.
@@ -59,12 +59,14 @@ public partial class InputController : Node
         xMovement = Input.GetAxis("Right", "Left");
         zMovement = Input.GetAxis("Back", "Forward");
     }
-
-    private InputState CalculateInput(InputState input, string inputName)
+    */
+    private InputState CalculateInput(ref InputState input, string inputName)
     {
         input.down = Input.IsActionPressed(inputName);
         input.justPressed = Input.IsActionJustPressed(inputName);
         input.justReleased = Input.IsActionJustReleased(inputName);
+
+        if (input.justReleased) input.hasPressBeenClaimed = false;
 
         return input;
     }

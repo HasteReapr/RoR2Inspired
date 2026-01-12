@@ -2,56 +2,29 @@ using Godot;
 using SkillStates;
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 public partial class Player : BaseEntity
 {
     //The entity class and player class are kind of just holders for information.
     [Export]
-    public AnimationTree AnimTree;
-    [Export]
-    internal EntityStateMachine ESM;
+    public Sprite2D mouseSprite;
     [Export]
     public InventoryUi InventoryUIElement;
-    [Export]
-    public Area3D _area3D;
-    [Export]
-    public Sprite2D mouseSprite;
 
     public Item MouseItem = null;
-
-    public bool WeaponEquipped;
-    public bool AbilityEquipped;
 
     public override void _Ready()
     {
         base._Ready();
 
-        WeaponEquipped = false;
-        AbilityEquipped = false;
+        ShouldUpdateWeapon = false;
+        ShouldUpdateAbility = false;
 
-        if (InputBank == null)
-        {
-            GD.PrintErr($"You must define an Input Bank! {nameof(InputController)}");
-            return;
-        }
-        if (AnimTree == null)
-        {
-            GD.PrintErr($"You must define an AnimationTree! {nameof(AnimationTree)}");
-            return;
-        }
-        if (ESM == null)
-        {
-            GD.PrintErr($"You must define a EntityStateMachine! {nameof(EntityStateMachine)}");
-            return;
-        }
         if (InventoryUIElement == null)
         {
             GD.PrintErr($"You must define a InventoryUIElement! {nameof(InventoryUi)}");
             return;
         }
-
-        _area3D.AreaEntered += _area3D_AreaEntered;
 
         InventoryUIElement.SetGearSlotOwners(this);
 
@@ -66,8 +39,11 @@ public partial class Player : BaseEntity
         }
     }
 
-    private void _area3D_AreaEntered(Area3D area)
+    public override void _area3D_AreaEntered(Area3D area)
     {
+        //we call base, otherwise we wouldn't be able to collide with hitboxes
+        base._area3D_AreaEntered(area);
+        
         if (area is Item)
         {
             Item itemCollected = area as Item;
@@ -75,11 +51,6 @@ public partial class Player : BaseEntity
             TryAddToInventory(itemCollected);
 
             itemCollected.TryPickup();
-        }
-
-        if(area is Hitbox)
-        {
-            GD.Print("Hitboxin'");
         }
     }
 

@@ -12,10 +12,12 @@ namespace SkillStates
             public InputController inputBank;
             public MovementController movementComp;
             public AnimationTree animationTree;
-            public Player owner;
+            public BaseEntity owner;
+            public Node world;
         }
         private EntityState _nextState;
 
+        [Export]
         public string MachineName;
 
         public delegate void ModifyNextStateDelegate(EntityStateMachine machine, ref EntityState newNextState);
@@ -77,16 +79,20 @@ namespace SkillStates
             currentState = InstantiateState(ref initialState);
             currentState.machine = this;
 
-            components.inputBank = GetNode<InputController>("Components/InputController");
-            components.movementComp = GetNode<MovementController>("Components/MovementController");
-            components.animationTree = GetParent<Player>().GetNode<AnimationTree>("Model/AnimationTree");
-            components.owner = GetParent<Player>();
+            BaseEntity _owner = GetParent<BaseEntity>();
+
+            components.inputBank = _owner.GetNode<InputController>("Components/InputController");
+            components.movementComp = _owner.GetNode<MovementController>("Components/MovementController");
+            components.animationTree = _owner.GetNode<AnimationTree>("Model/AnimationTree");
+            components.world = _owner.world;
+            components.owner = _owner;
 
             currentState.OnEnter();
         }
 
         public override void _Process(double delta)
         {
+            components.inputBank.CheckPlayerInputs();
             base._Process(delta);
             ManagedUpdate(delta);
         }
@@ -121,18 +127,9 @@ namespace SkillStates
 
         public static EntityState InstantiateState(Type stateType)
         {
-            if (World.StateLibrary.ContainsKey(stateType.Name))
-            {
-                GD.Print("State Exists, pulling from library");
-                return World.StateLibrary[stateType.Name];
-            }
-
             if(stateType != null && stateType.IsSubclassOf(typeof(EntityState)))
             {
-                GD.Print("State does not exist, creating and adding to library");
-                EntityState output = Activator.CreateInstance(stateType) as EntityState;
-                World.StateLibrary.Add(stateType.Name, output);
-                return output;
+                return Activator.CreateInstance(stateType) as EntityState;
             }
             return null;
         }

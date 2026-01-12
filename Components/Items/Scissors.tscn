@@ -21,9 +21,6 @@ metadata/_custom_type_script = "uid://3f3rjsq8xcub"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_hyrng")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_ymy0k")
-
 [node name="Scissors" type="MeshInstance3D" parent="."]
 mesh = ExtResource("3_1idt4")
 

@@ -21,8 +21,3 @@ shape = SubResource("SphereShape3D_hyrng")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 material_override = ExtResource("2_ui4jn")
 mesh = ExtResource("3_uccse")
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 1
-texture_repeat = 1
-texture = ExtResource("4_0ocri")

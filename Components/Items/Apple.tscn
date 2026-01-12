@@ -23,11 +23,3 @@ shape = SubResource("SphereShape3D_hyrng")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 material_override = ExtResource("2_82fg3")
 mesh = ExtResource("3_l0ups")
-
-[node name="TextureRect" type="TextureRect" parent="."]
-anchors_preset = -1
-anchor_right = 0.021
-anchor_bottom = 0.037
-offset_right = -0.320004
-offset_bottom = 0.0400009
-texture = ExtResource("4_hyhig")
